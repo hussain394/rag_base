@@ -1,0 +1,49 @@
+Retrieval-Augmented Generation (RAG) is a technique that combines a retrieval system with a generative language model to produce grounded answers from external documents, reducing hallucination. Instead of relying solely on the LLM's parametric knowledge, RAG fetches the most relevant document chunks at query time and provides them as context to the model.
+
+Chunking in RAG refers to splitting documents into smaller overlapping pieces so each piece can be embedded and retrieved accurately. Small focused chunks yield better semantic similarity scores than embedding entire documents. The goal is to keep each chunk semantically coherent — ideally covering a single topic, argument, or section.
+
+Overlapping chunks are used instead of non-overlapping ones because overlap ensures that ideas or sentences split across a chunk boundary are not lost entirely. The tail of one chunk is repeated at the start of the next so context remains intact. Typical overlap is 10–20% of the chunk size.
+
+Cosine similarity measures the angle between two vectors; a value of 1 means identical direction (most similar) and 0 means orthogonal (unrelated). It is used to find the most relevant chunks for a query. Cosine similarity is preferred over Euclidean distance for text embeddings because it is invariant to vector magnitude.
+
+The project uses all-MiniLM-L6-v2 from sentence-transformers, a lightweight model (~80 MB) that runs fully locally and provides a strong quality-speed trade-off. It maps sentences to a 384-dimensional dense vector space and is particularly suited for semantic search and similarity tasks.
+
+ChromaDB is the primary vector database used in this project. It stores embeddings with metadata, persists to disk, and provides a simple Python API for similarity search without running a separate server. ChromaDB uses SQLite under the hood and supports filtering by metadata at query time.
+
+FAISS is a lower-level vector similarity library from Meta. Unlike ChromaDB it has no built-in metadata store and must be serialised manually, but it is faster and helps explain how vector search works under the hood. FAISS supports multiple index types including flat (exact), IVF (approximate), and HNSW.
+
+A cross-encoder takes the query and a passage concatenated as a single input and re-scores their relevance together. It is more accurate than a bi-encoder but slower, so it is applied only to the small candidate set retrieved in the first stage. Cross-encoders are used in re-ranking to improve precision after an initial bi-encoder retrieval.
+
+The query classifier categorises incoming user questions into four types: factual_lookup, summarization, analytical, or out_of_scope, and routes each type to the appropriate pipeline strategy. This routing reduces unnecessary LLM API calls and lets the system select the optimal prompt template per query type.
+
+Three machine learning models are compared in the query classifier: Logistic Regression, Random Forest, and SVM with RBF kernel. They are trained and compared using TF-IDF features. The best model is selected by 5-fold cross-validation macro-F1 score and saved with joblib.
+
+LoRA (Low-Rank Adaptation) inserts small trainable rank-decomposition matrices into a frozen pretrained model. Only these matrices are updated, dramatically reducing the number of trainable parameters and GPU memory required. LoRA is more efficient than full fine-tuning because it trains far fewer parameters while achieving comparable performance.
+
+DistilBERT is a smaller, faster version of BERT produced by knowledge distillation. It retains ~97% of BERT's performance at 60% of its size and twice the inference speed, making it suitable for deployment on CPU. DistilBERT is pretrained on the same data as BERT using a distillation objective.
+
+Named entity recognition (NER) is the task of identifying and classifying named entities (people, organisations, locations, etc.) in text. It is used here to auto-tag entities found in answers and retrieved chunks. NER uses the IOB2 tagging scheme where B- marks the beginning, I- the inside, and O marks tokens outside any entity.
+
+CoNLL-2003 is a standard NER benchmark dataset containing newswire text annotated with four entity types: PER (person), ORG (organisation), LOC (location), and MISC (miscellaneous). It is commonly used to evaluate sequence labelling models for named entity recognition.
+
+Hallucination is when an LLM generates confident-sounding but factually incorrect or fabricated information not supported by any source. RAG reduces it by grounding answers in retrieved document context. The system prompt instructs the model to answer only from the provided context.
+
+The system prompt instructs the model to answer only from the provided context, cite which source it used, and respond with a polite fallback if the answer is not in the documents. System prompts are a key mechanism for controlling LLM behaviour without modifying model weights.
+
+Temperature controls randomness in generation. A low temperature (e.g. 0.2) produces more focused, deterministic, factual answers, while a high temperature produces more creative but less predictable output. Temperature is applied via softmax scaling before token sampling.
+
+TF-IDF (Term Frequency-Inverse Document Frequency) is a feature representation that weights words by how often they appear in a document relative to how often they appear across all documents. Rare, informative words get higher scores. TF-IDF is used as the feature set for the classical ML query classifier.
+
+Precision is the fraction of retrieved items that are relevant (quality of positives). Recall is the fraction of all relevant items that were retrieved (coverage). F1 is the harmonic mean balancing both. These metrics are used to evaluate both the NER model and the retrieval quality in the evaluation framework.
+
+The attention mechanism allows the model to weigh the importance of each token relative to all other tokens in the input sequence, enabling it to capture long-range dependencies without recurrence. Self-attention is the core building block of transformer architectures like BERT and DistilBERT.
+
+Groq offers a generous free tier with extremely fast inference on their custom LPU hardware, hosting open models like Llama 3. This allows production-quality LLM responses at zero cost. The project uses the llama-3.1-8b-instant model via the Groq API for answer generation.
+
+Weights and Biases tracks training experiments including loss curves and evaluation metrics during fine-tuning. The WANDB_API_KEY environment variable enables logging to the free tier dashboard. It provides visualisations of training dynamics and helps identify overfitting.
+
+Re-ranking uses a cross-encoder to re-score the top-k chunks retrieved by vector search, reordering them by true query-passage relevance. This two-stage approach improves answer quality at a modest latency cost. The cross-encoder model used is cross-encoder/ms-marco-MiniLM-L-6-v2, trained on the MS MARCO passage ranking benchmark.
+
+A chunk size of around 400 words (roughly 500 tokens) is a good balance: focused enough for accurate retrieval but large enough to keep context coherent. Smaller chunks increase recall; larger chunks improve context coherence. The optimal chunk size depends on the document type and embedding model.
+
+The vector store holds pre-computed embeddings of all document chunks. At query time it performs approximate nearest-neighbour search to find the most semantically similar chunks to the user's question. The vector store is the core component enabling semantic search in a RAG pipeline.

@@ -1,0 +1,24 @@
+version: "3.9"
+
+services:
+  rag-assistant:
+    build: .
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env            # loads GROQ_API_KEY from your local .env file
+    volumes:
+      # Persist generated data between container restarts
+      - ./chroma_db:/app/chroma_db
+      - ./faiss_index:/app/faiss_index
+      - ./classifier_model:/app/classifier_model
+      - ./feedback.db:/app/feedback.db
+      - ./sample_docs:/app/sample_docs
+      - ./eval:/app/eval
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s

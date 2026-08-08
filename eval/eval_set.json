@@ -1,0 +1,127 @@
+[
+  {
+    "question": "What is retrieval-augmented generation?",
+    "ground_truth": "Retrieval-Augmented Generation (RAG) is a technique that combines a retrieval system with a generative language model to produce grounded answers from external documents, reducing hallucination.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the purpose of chunking in RAG?",
+    "ground_truth": "Chunking splits documents into smaller overlapping pieces so each piece can be embedded and retrieved accurately. Small focused chunks yield better semantic similarity scores than embedding entire documents.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "Why are overlapping chunks used instead of non-overlapping ones?",
+    "ground_truth": "Overlap ensures that ideas or sentences split across a chunk boundary are not lost entirely. The tail of one chunk is repeated at the start of the next so context remains intact.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is cosine similarity?",
+    "ground_truth": "Cosine similarity measures the angle between two vectors; a value of 1 means identical direction (most similar) and 0 means orthogonal (unrelated). It is used to find the most relevant chunks for a query.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What embedding model is used in this project?",
+    "ground_truth": "The project uses all-MiniLM-L6-v2 from sentence-transformers, a lightweight model (~80 MB) that runs fully locally and provides a strong quality-speed trade-off.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is ChromaDB used for?",
+    "ground_truth": "ChromaDB is the primary vector database. It stores embeddings with metadata, persists to disk, and provides a simple Python API for similarity search without running a separate server.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is FAISS and how does it differ from ChromaDB?",
+    "ground_truth": "FAISS is a lower-level vector similarity library from Meta. Unlike ChromaDB it has no built-in metadata store and must be serialised manually, but it is faster and helps explain how vector search works under the hood.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is a cross-encoder and why is it used?",
+    "ground_truth": "A cross-encoder takes the query and a passage concatenated as a single input and re-scores their relevance together. It is more accurate than a bi-encoder but slower, so it is applied only to the small candidate set retrieved in the first stage.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What does the query classifier do?",
+    "ground_truth": "The query classifier categorises incoming user questions into four types: factual_lookup, summarization, analytical, or out_of_scope, and routes each type to the appropriate pipeline strategy.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What machine learning models are compared in the query classifier?",
+    "ground_truth": "Logistic Regression, Random Forest, and SVM with RBF kernel are trained and compared. The best model is selected by 5-fold cross-validation macro-F1 score and saved with joblib.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is LoRA and why is it more efficient than full fine-tuning?",
+    "ground_truth": "LoRA (Low-Rank Adaptation) inserts small trainable rank-decomposition matrices into a frozen pretrained model. Only these matrices are updated, dramatically reducing the number of trainable parameters and GPU memory required.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is DistilBERT?",
+    "ground_truth": "DistilBERT is a smaller, faster version of BERT produced by knowledge distillation. It retains ~97% of BERT's performance at 60% of its size and twice the inference speed, making it suitable for deployment on CPU.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is named entity recognition?",
+    "ground_truth": "Named entity recognition (NER) is the task of identifying and classifying named entities (people, organisations, locations, etc.) in text. It is used here to auto-tag entities found in answers and retrieved chunks.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the CoNLL-2003 dataset?",
+    "ground_truth": "CoNLL-2003 is a standard NER benchmark dataset containing newswire text annotated with four entity types: PER (person), ORG (organisation), LOC (location), and MISC (miscellaneous).",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is hallucination in large language models?",
+    "ground_truth": "Hallucination is when an LLM generates confident-sounding but factually incorrect or fabricated information not supported by any source. RAG reduces it by grounding answers in retrieved document context.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the system prompt used for in the generation step?",
+    "ground_truth": "The system prompt instructs the model to answer only from the provided context, cite which source it used, and respond with a polite fallback if the answer is not in the documents.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the temperature parameter in LLM generation?",
+    "ground_truth": "Temperature controls randomness in generation. A low temperature (e.g. 0.2) produces more focused, deterministic, factual answers, while a high temperature produces more creative but less predictable output.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is TF-IDF?",
+    "ground_truth": "TF-IDF (Term Frequency-Inverse Document Frequency) is a feature representation that weights words by how often they appear in a document relative to how often they appear across all documents. Rare, informative words get higher scores.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the difference between precision and recall?",
+    "ground_truth": "Precision is the fraction of retrieved items that are relevant (quality of positives). Recall is the fraction of all relevant items that were retrieved (coverage). F1 is the harmonic mean balancing both.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the attention mechanism in transformers?",
+    "ground_truth": "The attention mechanism allows the model to weigh the importance of each token relative to all other tokens in the input sequence, enabling it to capture long-range dependencies without recurrence.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "Why does the RAG pipeline use Groq instead of OpenAI?",
+    "ground_truth": "Groq offers a generous free tier with extremely fast inference on their custom LPU hardware, hosting open models like Llama 3. This allows production-quality LLM responses at zero cost.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is Weights and Biases used for in this project?",
+    "ground_truth": "Weights and Biases tracks training experiments including loss curves and evaluation metrics during fine-tuning. The WANDB_API_KEY environment variable enables logging to the free tier dashboard.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the purpose of the re-ranking step?",
+    "ground_truth": "Re-ranking uses a cross-encoder to re-score the top-k chunks retrieved by vector search, reordering them by true query-passage relevance. This two-stage approach improves answer quality at a modest latency cost.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What makes a good chunk size for RAG?",
+    "ground_truth": "A chunk size of around 400 words (roughly 500 tokens) is a good balance: focused enough for accurate retrieval but large enough to keep context coherent. Smaller chunks increase recall; larger chunks improve context coherence.",
+    "relevant_doc": "ml_basics.txt"
+  },
+  {
+    "question": "What is the role of the vector store in a RAG system?",
+    "ground_truth": "The vector store holds pre-computed embeddings of all document chunks. At query time it performs approximate nearest-neighbour search to find the most semantically similar chunks to the user's question.",
+    "relevant_doc": "ml_basics.txt"
+  }
+]

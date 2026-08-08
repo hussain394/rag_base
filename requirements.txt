@@ -1,0 +1,27 @@
+# Phase 0-1 core
+chromadb
+sentence-transformers
+pypdf
+groq
+python-dotenv
+streamlit
+
+# Phase 1.2 — FAISS
+faiss-cpu
+
+# Phase 1.3 — Re-ranking
+# (sentence-transformers includes CrossEncoder — already listed above)
+
+# Phase 2 — Classical ML classifier
+scikit-learn
+joblib
+
+# Phase 3 — Fine-tuning
+transformers
+datasets
+accelerate
+seqeval
+wandb
+
+# Phase 4 (optional evaluation)
+# ragas
